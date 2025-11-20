@@ -1,0 +1,59 @@
+{
+  "name": "quarkv",
+  "version": "0.1.5",
+  "description": "Ultra-compact key-value format optimized for LLMs - zero dependencies, extreme performance",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "npm run build && vitest run --coverage",
+    "bench": "npm run build && node --expose-gc dist/benchmarks/compare.js",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "parser",
+    "serialization",
+    "llm",
+    "ai",
+    "token-efficient",
+    "zero-dependency",
+    "performance",
+    "type-safe",
+    "typescript"
+  ],
+  "author": "Lucas Bogos",
+  "license": "MIT",
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@iarna/toml": "^2.2.5",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.9.0",
+    "@vitest/coverage-v8": "^2.1.5",
+    "js-yaml": "^4.1.0",
+    "tinybench": "^2.9.0",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.5"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
