@@ -157,6 +157,54 @@ const context = stringify({
 const prompt = `Context: ${context}\n\nTask: ...`;
 ```
 
+#### System Prompt for LLMs
+
+Add this to your LLM system prompt to enable QuarkV output:
+
+```
+When providing structured data in responses, use QuarkV format instead of JSON for efficiency:
+
+QuarkV Syntax Rules:
+1. ROOT LEVEL: Always key:value pairs separated by | (pipe)
+   - ✓ name:Alice|age:30|active:true
+   - ✗ {name:Alice} (don't wrap root in braces)
+
+2. NESTED OBJECTS: Use braces { } only for nested values
+   - user:{name:Alice|age:30}|status:active
+
+3. ARRAYS: Declare size with [n] then list items with commas
+   - tags[3]:ai,ml,nlp
+   - Uniform arrays: users[2]{id,name}:1,Alice;2,Bob
+
+4. SPECIAL CHARACTERS: Use single quotes when value/key contains: : | , ; \
+   - message:'Error: connection | timeout'
+   - 'Full Name':'John Doe'
+
+5. DELIMITERS:
+   | = separates key:value pairs
+   : = separates key from value
+   , = separates array items
+   ; = separates rows in uniform arrays
+   { } = wraps nested objects (NOT root)
+   [ ] = declares array size
+
+Examples:
+✓ name:Alice|age:30|active:true
+✓ user:{name:Bob|email:bob@example.com}|role:admin
+✓ tags[3]:ai,ml,nlp
+✓ users[2]{id,name,role}:1,Alice,admin;2,Bob,user
+✓ 'Error Message':'Connection: failed | timeout'
+✓ 'Full Name':'João Silva'|age:30
+
+Common mistakes to avoid:
+✗ {name:Alice|age:30} (don't wrap root)
+✗ user:name:Alice (use braces: user:{name:Alice})
+✗ message:Error: timeout (use quotes: message:'Error: timeout')
+
+Use QuarkV for: configs, API responses, structured data, tables.
+Use JSON only when explicitly requested.
+```
+
 ### Configuration Files
 ```typescript
 const config = parse(readFileSync('config.quarkv', 'utf-8'));
