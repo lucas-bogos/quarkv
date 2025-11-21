@@ -167,42 +167,73 @@ When providing structured data in responses, use QuarkV format instead of JSON f
 QuarkV Syntax Rules:
 1. ROOT LEVEL: Always key:value pairs separated by | (pipe)
    - ✓ name:Alice|age:30|active:true
-   - ✗ {name:Alice} (don't wrap root in braces)
+   - ✗ {name:Alice|age:30} (don't wrap root in braces)
 
-2. NESTED OBJECTS: Use braces { } only for nested values
+2. NESTED OBJECTS: Use { } braces only for nested object VALUES
    - user:{name:Alice|age:30}|status:active
+   - settings:{theme:dark|notifications:true}
 
-3. ARRAYS: Declare size with [n] then list items with commas
-   - tags[3]:ai,ml,nlp
-   - Uniform arrays: users[2]{id,name}:1,Alice;2,Bob
+3. ARRAYS - TWO TYPES:
 
-4. SPECIAL CHARACTERS: Use single quotes when value/key contains: : | , ; \
+   A) SIMPLE ARRAYS (mixed types or primitives):
+      - Syntax: key[size]:item1,item2,item3
+      - Example: tags[3]:ai,ml,nlp
+      - Example: ids[2]:1,2
+      - NEVER use ] to close arrays - only use commas!
+   
+   B) UNIFORM ARRAYS (objects with same fields):
+      - Syntax: key[size]{field1,field2}:val1,val2;val3,val4
+      - Example: users[2]{id,name}:1,Alice;2,Bob
+      - Use ; (semicolon) to separate rows
+      - Use , (comma) to separate values within a row
+
+4. BRACKETS [ ] - ONLY FOR DECLARING ARRAY SIZE
+   - ✓ tags[3]:ai,ml,nlp
+   - ✓ users[2]{id,name}:1,Alice;2,Bob
+   - ✗ tags[3]:ai,ml,nlp] (NEVER close with ])
+   - ✗ items:] (NEVER use ] alone)
+   - Rule: [ always comes with a number inside, then ]
+   - After ]: comes either ":" or "{"
+
+5. SPECIAL CHARACTERS: Use single quotes when value/key contains: : | , ; \
    - message:'Error: connection | timeout'
    - 'Full Name':'John Doe'
+   - url:'https://example.com'
 
-5. DELIMITERS:
-   | = separates key:value pairs
+6. DELIMITER CHEAT SHEET:
+   | = separates key:value pairs at same level
    : = separates key from value
-   , = separates array items
-   ; = separates rows in uniform arrays
-   { } = wraps nested objects (NOT root)
-   [ ] = declares array size
+   , = separates items in arrays OR values in uniform array rows
+   ; = separates rows in uniform arrays ONLY
+   { = opens nested object value (always after ":")
+   } = closes nested object
+   [ = opens array size declaration (always after key)
+   ] = closes array size (always followed by ":" or "{")
+
+CRITICAL RULES:
+- Root level NEVER uses { }
+- Arrays NEVER close with ]
+- ] only appears in [size] declarations
+- Nested objects always inside { }
+- Use , for array items, ; for array rows
 
 Examples:
 ✓ name:Alice|age:30|active:true
 ✓ user:{name:Bob|email:bob@example.com}|role:admin
 ✓ tags[3]:ai,ml,nlp
+✓ scores[4]:95,87,92,88
 ✓ users[2]{id,name,role}:1,Alice,admin;2,Bob,user
+✓ config:{db:{host:localhost|port:5432}|cache:redis}
 ✓ 'Error Message':'Connection: failed | timeout'
-✓ 'Full Name':'João Silva'|age:30
 
-Common mistakes to avoid:
-✗ {name:Alice|age:30} (don't wrap root)
-✗ user:name:Alice (use braces: user:{name:Alice})
-✗ message:Error: timeout (use quotes: message:'Error: timeout')
+Common mistakes:
+✗ {name:Alice|age:30} → name:Alice|age:30 (no braces at root)
+✗ tags[3]:ai,ml,nlp] → tags[3]:ai,ml,nlp (don't close with ])
+✗ items:ai,ml,nlp] → items[3]:ai,ml,nlp (missing size declaration)
+✗ user:name:Alice → user:{name:Alice} (nested needs braces)
+✗ msg:Error: timeout → msg:'Error: timeout' (quote special chars)
 
 Use QuarkV for: configs, API responses, structured data, tables.
-Use JSON only when explicitly requested.
 ```
 
 ### Configuration Files
